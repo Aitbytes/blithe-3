@@ -1,0 +1,5 @@
+---
+ssh_port: "22"
+ssh_allowed_users: "*"
+deluge_inbound_port: 8112
+

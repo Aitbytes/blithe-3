@@ -1,0 +1,126 @@
+---
+- name: Install AppArmor
+  apt:
+    name: apparmor
+    state: present
+    update_cache: yes
+
+- name: Ensure sudo group can sudo without password
+  lineinfile:
+    path: /etc/sudoers
+    state: present
+    regexp: "^%sudo"
+    line: "%sudo ALL=(ALL:ALL) NOPASSWD:ALL"
+    validate: "visudo -cf %s"
+
+# SSH hardening
+- name: Update SSH configuration
+  template:
+    src: sshd_config.j2
+    dest: /etc/ssh/sshd_config
+    owner: root
+    group: root
+    mode: "0600"
+  notify: restart sshd
+
+- name: Ensure SSH service is enabled and running
+  service:
+    name: sshd
+    state: started
+    enabled: yes
+
+# UFW configuration
+- name: Install UFW
+  apt:
+    name: ufw
+    state: present
+    update_cache: yes
+
+- name: Set default UFW policies
+  ufw:
+    direction: "{{ item.direction }}"
+    policy: "{{ item.policy }}"
+  loop:
+    - { direction: "incoming", policy: "deny" }
+    - { direction: "outgoing", policy: "allow" }
+
+- name: Allow SSH connections
+  ufw:
+    rule: allow
+    port: "{{ ssh_port | default('22') }}"
+    proto: tcp
+
+- name: Allow HTTP connections
+  ufw:
+    rule: allow
+    port: "80"
+    proto: tcp
+
+- name: Allow HTTPS connections
+  ufw:
+    rule: allow
+    port: "443"
+    proto: tcp
+
+- name: Allow WireGuard VPN connections
+  ufw:
+    rule: allow
+    port: "51820"
+    proto: udp
+
+- name: Allow ssh connections for gitlab
+  ufw:
+    rule: allow
+    port: "6022"
+    proto: udp
+
+- name: Enable UFW
+  ufw:
+    state: enabled
+
+# Install and configure unattended-upgrades
+- name: Install unattended-upgrades
+  apt:
+    name: unattended-upgrades
+    state: present
+
+- name: Configure unattended-upgrades
+  template:
+    src: 50unattended-upgrades.j2
+    dest: /etc/apt/apt.conf.d/50unattended-upgrades
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Enable unattended-upgrades
+  template:
+    src: 20auto-upgrades.j2
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    owner: root
+    group: root
+    mode: "0644"
+
+# Install and configure Fail2Ban
+- name: Install Fail2Ban
+  apt:
+    name: fail2ban
+    state: present
+
+- name: Configure Fail2Ban for SSH
+  template:
+    src: jail.local.j2
+    dest: /etc/fail2ban/jail.local
+    owner: root
+    group: root
+    mode: "0644"
+  notify: restart fail2ban
+
+- name: Ensure Fail2Ban service is enabled and running
+  service:
+    name: fail2ban
+    state: started
+    enabled: yes
+
+- name: Unlock admin user account
+  command: usermod -U "{{ admin_username }}"
+  become: true
