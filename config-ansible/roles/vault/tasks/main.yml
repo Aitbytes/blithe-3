@@ -1,0 +1,98 @@
+---
+- name: Create Vault directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ docker_base_dir }}/compose/vault"
+    - "{{ vault_data_dir }}"
+    - "{{ vault_config_dir }}"
+    - "{{ vault_logs_dir }}"
+    - "{{ vault_audit_dir }}"
+
+- name: Copy configurations
+  template:
+    src: "{{ item.src }}"
+    dest: "{{ docker_base_dir }}{{ item.dest }}"
+    mode: "0644"
+  loop:
+    - {
+        "src": "docker-compose.yml.j2",
+        "dest": "/compose/vault/docker-compose.yml",
+      }
+    - { "src": "config.hcl.j2", "dest": "/config/vault/config.hcl" }
+
+- name: Run Docker compose stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ docker_base_dir }}/compose/vault/"
+    state: present
+    pull: missing
+
+- name: Check if Vault is initialized
+  command: "docker exec vault vault status"
+  register: vault_status
+  changed_when: false
+  failed_when: false
+
+- name: Initialize Vault and store keys
+  block:
+    - name: Initialize Vault
+      command: "docker exec vault vault operator init -key-shares=1 -key-threshold=1 -format=json"
+      register: vault_init_raw
+      changed_when: vault_init_raw.rc == 0
+
+    - name: Create secrets file on controller
+      copy:
+        content: |
+          vault_unseal_key: {{ (vault_init_raw.stdout | from_json).unseal_keys_b64[0] }}
+          vault_root_token: {{ (vault_init_raw.stdout | from_json).root_token }}
+        dest: "{{ playbook_dir }}/.secrets"
+        mode: "0600"
+      delegate_to: localhost
+      run_once: true
+  when: "'Initialized     false' in vault_status.stdout or vault_status.rc != 0"
+
+- name: Slurp vault secrets from controller
+  slurp:
+    src: "{{ playbook_dir }}/.secrets"
+  register: slurp_secrets
+  delegate_to: localhost
+  become: false
+  run_once: true
+
+- name: Set vault secrets as facts
+  set_fact:
+    vault_secrets: "{{ slurp_secrets['content'] | b64decode | from_yaml }}"
+  run_once: true
+
+- name: Wait for Vault to be ready
+  uri:
+    url: "http://127.0.0.1:{{ vault_api_port }}/v1/sys/health"
+    status_code: [200, 429, 501, 503]
+  register: vault_health
+  until: vault_health.status in [200, 429, 503]
+  retries: 10
+  delay: 5
+
+- name: Check Vault seal status
+  uri:
+    url: "http://127.0.0.1:{{ vault_api_port }}/v1/sys/seal-status"
+    method: GET
+  register: vault_seal_status
+
+- name: Unseal Vault
+  command: "docker exec vault vault operator unseal {{ vault_secrets.vault_unseal_key }}"
+  when: vault_seal_status.json.sealed == true
+  changed_when: false
+
+- name: debug
+  debug:
+    var: vault_secrets.vault_root_token
+- name: Enable kv-v2 secrets engine
+  command: "docker exec -e VAULT_TOKEN=${VAULT_TOKEN} vault vault secrets enable kv-v2"
+  environment:
+    VAULT_TOKEN: "{{ vault_secrets.vault_root_token }}"
+  register: kv_enable_result
+  changed_when: "kv_enable_result.rc == 0 and 'already in use' not in kv_enable_result.stderr"
+  failed_when: "kv_enable_result.rc != 0 and 'already in use' not in kv_enable_result.stderr"
