@@ -1,0 +1,5 @@
+---
+- name: Create traefik-net network
+  community.docker.docker_network:
+    name: traefik-net
+    state: present

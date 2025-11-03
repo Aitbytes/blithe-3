@@ -1,0 +1,64 @@
+---
+- name: Load Vault root token
+  ansible.builtin.slurp:
+    src: "{{ playbook_dir }}/.secrets"
+  register: slurp_secrets
+  delegate_to: localhost
+  become: false
+  run_once: true
+
+- name: Set Vault root token as a fact
+  ansible.builtin.set_fact:
+    vault_root_token: "{{ (slurp_secrets['content'] | b64decode | from_yaml).vault_root_token }}"
+  run_once: true
+- name: Import Traefik pre-tasks
+  import_tasks: pre_tasks.yml
+
+- name: Create Traefik directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ docker_base_dir }}/config/traefik"
+    - "{{ docker_base_dir }}/config/traefik/dynamic"
+    - "{{ docker_base_dir }}/config/traefik/certs"
+    - "{{ docker_base_dir }}/compose/traefik/"
+    - "{{ docker_base_dir }}/config/tailscale/state/"
+
+- name: Create Necessary network
+  community.docker.docker_network:
+    name: "{{ item }}"
+    state: present
+  loop:
+    - traefik-net
+    - monitoring
+
+- name: Template Traefik static configuration
+  ansible.builtin.template:
+    src: traefik.yml.j2
+    dest: "{{ docker_base_dir }}/config/traefik/traefik.yml"
+    mode: "0644"
+
+- name: Template Traefik dynamic configuration
+  ansible.builtin.template:
+    src: dynamic_conf.yml.j2
+    dest: "{{ docker_base_dir }}/config/traefik/dynamic/conf.yml"
+    mode: "0644"
+
+- name: Create Traefik network
+  community.docker.docker_network:
+    name: traefik-net
+    state: present
+
+- name: Template Docker Compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ docker_base_dir }}/compose/traefik/docker-compose.yml"
+    mode: "0644"
+
+- name: Deploy Traefik container
+  community.docker.docker_compose_v2:
+    project_src: "{{ docker_base_dir }}/compose/traefik"
+    state: present
+    pull: missing

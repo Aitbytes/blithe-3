@@ -1,0 +1,72 @@
+http:
+  routers:
+{% for service in traefik_services %}
+    {{ service.name }}:
+      entryPoints:
+        - websecure
+      rule: "Host(`{{ service.domain }}`)"
+      service: "{{ service.name }}"
+      tls:
+        certResolver: cloudflare
+{% if service.basic_auth %}
+      middlewares:
+         - dashboard-auth@file
+{% endif %}
+{% endfor %}
+
+  services:
+{% for service in traefik_services %}
+    {{ service.name }}:
+      loadBalancer:
+        servers:
+          - url: "{{ service.url }}"
+{% endfor %}
+
+  middlewares:
+    dashboard-auth:
+      basicAuth:
+        users:
+          - "{{ traefik_dashboard_users }}"
+    secHeaders:
+      headers:
+        frameDeny: true
+        sslRedirect: true
+        browserXssFilter: true
+        contentTypeNosniff: true
+        forceSTSHeader: true
+        stsIncludeSubdomains: true
+        stsPreload: true
+        stsSeconds: 31536000
+
+tcp:
+  routers:
+    ssh-router:
+      entryPoints:
+        - "git-ssh"
+      rule: "HostSNI(`*`)"
+      service: "ssh-service"
+    mysql-router:
+      entryPoints:
+        - "mysql"
+      rule: "HostSNI(`*`)"
+      service: "mysql-service"
+    otlp-grpc-router:
+      entryPoints:
+        - "otlp-grpc"
+      rule: "HostSNI(`*`)"
+      service: "otlp-grpc-service"
+
+  services:
+    ssh-service:
+      loadBalancer:
+        servers:
+          - address: "192.168.0.50:6022"
+    mysql-service:
+      loadBalancer:
+        servers:
+          - address: "192.168.0.50:3306"
+    otlp-grpc-service:
+      loadBalancer:
+        servers:
+          - address: "otel-collector:4317"
+

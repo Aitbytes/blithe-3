@@ -1,0 +1,136 @@
+---
+# Traefik ACME (Let's Encrypt) configuration
+docker_base_dir: /srv/docker
+traefik_admin_user: admin
+
+pangolin_domain: pangolin.{{ hostname | default('aitbytes.fyi') }}
+traefik_acme_email: aittaleb.med08@gmail.com
+
+# Cloudflare configuration
+cloudflare_email: "aittaleb.med08@gmail.com"
+debian003_url: "192.168.1.50"
+
+# Traefik dashboard configuration
+traefik_dashboard_domain: "traefik.{{ hostname }}"
+
+# Define your services here
+traefik_services:
+  # Never expose admin interfaces publicly
+  #- name: portainer
+  #  domain: portainer.{{ hostname }}
+  #  url: "https://{{ debian003_url }}:9443/"
+  #  basic_auth: false
+  - name: filebrowser
+    domain: files.{{ hostname }}
+    url: "http://{{ debian003_url }}:8083/"
+    basic_auth: false
+  - name: jellyfin
+    domain: jellyfin.{{ hostname }}
+    url: "http://{{ debian003_url }}:8096/"
+    basic_auth: false
+  - name: kiwix
+    domain: kiwix.{{ hostname }}
+    url: "http://{{ debian003_url }}:8081/"
+    basic_auth: false
+  - name: librechat
+    domain: librechat.{{ hostname }}
+    url: "http://{{ debian003_url }}:3080/"
+    basic_auth: false
+  - name: paperless
+    domain: paperless.{{ hostname }}
+    url: "http://{{ debian003_url }}:8087/"
+    basic_auth: false
+  - name: vaultwarden
+    domain: vault.{{ hostname }}
+    url: "http://{{ debian003_url }}:8088/"
+    basic_auth: false
+  - name: n8n
+    domain: n8n.{{ hostname }}
+    url: "http://{{ debian003_url }}:5679/"
+    basic_auth: false
+  - name: audiobookshelf
+    domain: abs.{{ hostname }}
+    url: "http://{{ debian003_url }}:8089/"
+    basic_auth: false
+  - name: gitlab
+    domain: git.{{ hostname }}
+    url: "http://{{ debian003_url }}:6080/"
+    basic_auth: false
+  - name: sonarqube
+    domain: sonar.{{ hostname }}
+    url: "http://{{ debian003_url }}:9001/"
+    basic_auth: false
+
+  ##########################################
+  - name: grafana
+    domain: grafana.{{ hostname }}
+    url: "http://grafana:3000/"
+    basic_auth: false
+  - name: prometheus
+    domain: prometheus.{{ hostname }}
+    url: "http://prometheus:9090/"
+    basic_auth: false
+  - name: dashy
+    domain: dashy.{{ hostname }}
+    url: "http://{{ debian003_url }}:4000/"
+    basic_auth: false
+  - name: copyparty
+    domain: copyparty.{{ hostname }}
+    url: "http://{{ debian003_url }}:3923/"
+    basic_auth: false
+  - name: wordpress
+    domain: site.{{ hostname }}
+    url: "http://{{ debian003_url }}:8086/"
+    basic_auth: false
+  - name: browserless
+    domain: browserless.{{ hostname }}
+    url: "http://browserless:3000/"
+    basic_auth: false
+  - name: s3
+    domain: s3.{{ hostname }}
+    url: "http://seaweedfs-s3:8333/"
+    basic_auth: false
+  - name: hashi-vault
+    domain: hashi-vault.{{ hostname }}
+    url: "http://vault:8200/"
+    basic_auth: false
+  - name: otel-http
+    domain: otel.{{ hostname }}
+    url: "http://otel-collector:4318/"
+    basic_auth: false
+  #- name: ollama
+  #  domain: ollama.{{ hostname }}
+  #  url: "http://{{ debian003_url }}:8085/"
+  #  basic_auth: false
+  - name: copyparty-cloud
+    domain: copyparty-cloud.{{ hostname }}
+    url: "http://copyparty-cloud:{{ copyparty_cloud_web_port }}/"
+    basic_auth: false
+  - name: anki-sync-server
+    domain: anki.{{ hostname }}
+    url: "http://anki-container:27701/"
+    basic_auth: true
+  - name: series-manager
+    domain: series.{{ hostname }}
+    url: "http://{{ debian003_url }}:8989/"
+    basic_auth: false
+  - name: movie-manager
+    domain: movies.{{ hostname }}
+    url: "http://{{ debian003_url }}:7878/"
+    basic_auth: false
+  - name: music-manager
+    domain: music.{{ hostname }}
+    url: "http://{{ debian003_url }}:8686/"
+    basic_auth: false
+  - name: book-manager
+    domain: books.{{ hostname }}
+    url: "http://{{ debian003_url }}:8787/"
+    basic_auth: false
+  - name: indexer-manager
+    domain: indexer.{{ hostname }}
+    url: "http://{{ debian003_url }}:9696/"
+    basic_auth: false
+  - name: download-client
+    domain: downloader.{{ hostname }}
+    url: "http://{{ debian003_url }}:8080/"
+    basic_auth: false
