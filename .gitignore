@@ -1,0 +1,206 @@
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+terraform.tfvars
+terraform.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Ansible
+*.retry
+*.log
+ansible.cfg
+inventory.yml
+.secrets
+
+# Docker
+.dockerignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage/
+
+# Dependency directories
+node_modules/
+jspm_packages/
+
+# Optional npm cache directory
+.npm
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# dotenv environment variables file
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Cloudflare credentials and sensitive data
+cloudflare-credentials.json
+hcloud-credentials.json
+
+# Vault data
+vault-data/
+vault-logs/
+vault-audit/
+
+# Temporary files
+tmp/
+temp/
+.tmp/
+
+# Backup files
+*.bak
+*.backup
+
+# SSH keys (should never be committed)
+id_rsa*
+*.pem
+*.key
+
+# Configuration files with secrets
+*secret*
+*private*
+*.secret
+*.private
+
+# Terraform provider cache
+.terraform/providers/
+
+# Terraform plan files
+*.tfplan
+
+# Terraform crash logs
+crash.log
+
+# Terraform backup files
+*.tfbackup
+
+# Ansible vault files
+*.vault
+vault-pass.txt
+
+# Local development
+.local/
+local/
+
+# Build artifacts
+build/
+dist/
+target/
+
+# Package files
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Certificates (should be managed securely)
+*.crt
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Docker volumes and data
+docker-data/
+docker-volumes/
+
+# Monitoring and metrics data
+metrics/
+monitoring/
+
+# Backup and archive files
+*.tar
+*.zip
+*.gz
+*.bz2
+*.xz
+
+# Editor temporary files
+.#*
+\#*#
+.*.swp
+.*.swo
+
+# Local configuration overrides
+config.local.*
+settings.local.*
+override.local.*
