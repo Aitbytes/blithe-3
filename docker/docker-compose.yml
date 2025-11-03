@@ -1,0 +1,17 @@
+version: "3.8"
+services:
+  ansible:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    volumes:
+      - ../config-ansible:/ansible
+      - ../infra-terraform:/terraform
+      - ~/.ssh/id_rsa:/root/.ssh/id_rsa
+    entrypoint:
+      [
+        "ansible-playbook",
+        "-i",
+        "/ansible/inventory.yml",
+        "/ansible/configure-server.yml",
+      ]
