@@ -1,0 +1,15 @@
+---
+- name: Configure New Server
+  hosts: hcloud_nodes
+  become: true
+  roles:
+    - role: security
+      tags: ["security", "ssh", "failtoban", "ufw"]
+    - role: docker
+      tags: ["docker"]
+    - role: traefik-net
+      tags: ["traefik-net"]
+    - role: vault
+      tags: ["vault"]
+    - role: traefik
+      tags: ["traefik"]

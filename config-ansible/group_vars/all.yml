@@ -1,0 +1,12 @@
+# Admin user configuration
+admin_username: adminuser # or whatever username you prefer
+docker_base_dir: /srv/docker
+hostname: aitbytes.fyi
+vault_host: aitbytes.fyi
+
+deluge_web_port: 8112
+copyparty_cloud_web_port: 3923
+
+#vault_url: https://hashi-vault.aitbytes.fyi
+
+#vault_token: "{{ lookup('env', 'VAULT_TOKEN') }}"
