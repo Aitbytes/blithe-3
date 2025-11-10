@@ -1,0 +1,31 @@
+---
+- name: Create Grist directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ docker_base_dir }}/compose/grist"
+    - "{{ grist_config_dir }}"
+
+- name: Copy Grist docker-compose configuration
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ docker_base_dir }}/compose/grist/docker-compose.yml"
+    mode: "0644"
+
+- name: Run Docker compose stack for Grist
+  community.docker.docker_compose_v2:
+    project_src: "{{ docker_base_dir }}/compose/grist/"
+    state: present
+    pull: missing
+
+- name: Wait for Grist to be ready
+  uri:
+    url: "http://127.0.0.1:{{ grist_port }}/status"
+    status_code: [200, 404] # Grist may not have /status endpoint, so 404 is also ok
+  register: grist_health
+  until: grist_health.status in [200, 404]
+  retries: 10
+  delay: 5
+  ignore_errors: true

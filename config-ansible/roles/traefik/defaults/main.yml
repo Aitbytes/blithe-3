@@ -134,3 +134,7 @@ traefik_services:
     domain: downloader.{{ hostname }}
     url: "http://{{ debian003_url }}:8080/"
     basic_auth: false
+  - name: grist
+    domain: grist.{{ hostname }}
+    url: "http://grist:8484/"
+    basic_auth: true

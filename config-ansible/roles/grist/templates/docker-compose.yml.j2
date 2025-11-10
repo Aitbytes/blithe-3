@@ -1,0 +1,37 @@
+version: '3.8'
+
+networks:
+  traefik-net:
+    external: true
+
+volumes:
+  grist_data:
+
+services:
+  grist:
+    image: {{ grist_image }}
+    container_name: grist
+    networks:
+      - traefik-net
+    ports:
+      - "{{ grist_port }}:8484"
+    environment:
+      - PORT=8484
+      - APP_HOME_URL={{ grist_app_home_url }}
+      - APP_DOC_URL={{ grist_app_doc_url }}
+      - GRIST_SINGLE_ORG={{ grist_single_org }}
+      - GRIST_HIDE_UI_ELEMENTS={{ grist_hide_ui_elements }}
+      - GRIST_SUPPORT_ANON={{ grist_support_anon }}
+      - GRIST_FORCE_LOGIN={{ grist_force_login }}
+      - GRIST_SANDBOX_FLAVOR={{ grist_sandbox_flavor }}
+      - GRIST_MAX_UPLOAD_ATTACHMENT_MB={{ grist_max_upload_attachment_mb }}
+      - GRIST_MAX_UPLOAD_IMPORT_MB={{ grist_max_upload_import_mb }}
+    volumes:
+      - grist_data:/persist
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.grist.rule=Host(`{{ grist_domain }}`)"
+      - "traefik.http.routers.grist.tls.certresolver=cloudflare"
+      - "traefik.http.services.grist.loadbalancer.server.port=8484"
+      - "com.centurylinklabs.watchtower.enable=true"
+    restart: unless-stopped

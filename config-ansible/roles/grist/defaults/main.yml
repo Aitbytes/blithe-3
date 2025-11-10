@@ -1,0 +1,27 @@
+---
+# Grist configuration defaults
+grist_data_dir: "{{ docker_base_dir }}/data/grist"
+grist_config_dir: "{{ docker_base_dir }}/config/grist"
+grist_port: "8484"
+
+# Grist application configuration
+grist_image: "gristlabs/grist:latest"
+grist_domain: "grist.{{ hostname }}"
+
+# Grist environment variables
+grist_app_home_url: "https://{{ grist_domain }}"
+grist_app_doc_url: "https://{{ grist_domain }}"
+grist_single_org: "blithe"
+grist_hide_ui_elements: "billing"
+grist_support_anon: "false"
+grist_force_login: "true"
+grist_sandbox_flavor: "gvisor"
+
+# Database configuration (SQLite by default)
+grist_typeorm_type: "sqlite"
+grist_typeorm_database: "grist"
+grist_typeorm_storage: "/persist/grist.db"
+
+# File upload limits
+grist_max_upload_attachment_mb: "10"
+grist_max_upload_import_mb: "300"
