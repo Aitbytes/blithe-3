@@ -4,8 +4,8 @@
 # https://unix.stackexchange.com/questions/193066/how-to-unlock-account-for-public-key-ssh-authorization-but-not-for-password-aut 
 
 output "admin_password" {
-  value     = random_password.admin_password.result
-  sensitive = true
+  value       = random_password.admin_password.result
+  sensitive   = true
   description = "Generated admin password (sensitive)"
 }
 

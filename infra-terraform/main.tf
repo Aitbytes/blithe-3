@@ -33,7 +33,7 @@ resource "hcloud_server" "nodes" {
   lifecycle {
     create_before_destroy = false
   }
-  
+
   user_data = <<-EOF
     #cloud-config
     users:
@@ -50,11 +50,11 @@ resource "hcloud_server" "nodes" {
 resource "cloudflare_dns_record" "main_dns_record" {
   zone_id = var.cloudflare_zone_id
   # comment = "Domain verification record"
-  content = hcloud_server.nodes[0].ipv4_address  # Assuming you want to use the first node's IP
-  name = var.cloudflare_record_name
+  content = hcloud_server.nodes[0].ipv4_address # Assuming you want to use the first node's IP
+  name    = var.cloudflare_record_name
   proxied = false
-  ttl = 3600
-  type = "A"
+  ttl     = 3600
+  type    = "A"
   lifecycle {
     create_before_destroy = true
   }

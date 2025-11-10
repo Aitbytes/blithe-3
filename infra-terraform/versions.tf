@@ -1,6 +1,6 @@
 terraform {
   backend "s3" {
-    endpoints                    = {
+    endpoints = {
       s3 = "https://6425c683d09d18751c0c38046bafce21.r2.cloudflarestorage.com/terraform-backends"
     }
     bucket                      = "terraform-backends"

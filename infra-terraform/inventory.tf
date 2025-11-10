@@ -1,5 +1,5 @@
 resource "local_file" "ansible_inventory" {
-  content  = templatefile("${path.module}/inventory.tftpl",
+  content = templatefile("${path.module}/inventory.tftpl",
     {
       nodes = {
         for server in hcloud_server.nodes : server.name => {
