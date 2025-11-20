@@ -129,7 +129,7 @@ id_rsa*
 *.key
 
 # Configuration files with secrets
-*secret*
+*secret
 *private*
 *.secret
 *.private
@@ -204,3 +204,5 @@ monitoring/
 config.local.*
 settings.local.*
 override.local.*
+
+!.secrets/terraform.secrets.examples
