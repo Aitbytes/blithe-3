@@ -1,18 +1,10 @@
 ---
-- name: Load Vault root token
-  ansible.builtin.slurp:
-    src: "{{ playbook_dir }}/.secrets"
-  register: slurp_secrets
-  delegate_to: localhost
-  become: false
-  run_once: true
-
-- name: Set Vault root token as a fact
+- name: Load secrets using the custom lookup plugin
   ansible.builtin.set_fact:
-    vault_root_token: "{{ (slurp_secrets['content'] | b64decode | from_yaml).vault_root_token }}"
+    cloudflare_api_token: "{{ lookup('custom_secrets', 'cloudflare_api_token') }}"
+    tailscale_authkey: "{{ lookup('custom_secrets', 'tailscale_authkey') }}"
+    traefik_dashboard_users: "{{ lookup('custom_secrets', 'traefik_dashboard_users') }}"
   run_once: true
-- name: Import Traefik pre-tasks
-  import_tasks: pre_tasks.yml
 
 - name: Create Traefik directories
   ansible.builtin.file:
