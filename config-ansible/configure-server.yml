@@ -13,3 +13,5 @@
       tags: ["vault"]
     - role: traefik
       tags: ["traefik"]
+    - role: grist
+      tags: ["grist"]
