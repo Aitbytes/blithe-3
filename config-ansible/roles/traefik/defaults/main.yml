@@ -60,6 +60,10 @@ traefik_services:
     domain: sonar.{{ hostname }}
     url: "http://{{ debian003_url }}:9001/"
     basic_auth: false
+  - name: calibre
+    domain: calibre.{{ hostname }}
+    url: "http://{{ debian003_url }}:8070/"
+    basic_auth: false
 
   ##########################################
   - name: grafana
