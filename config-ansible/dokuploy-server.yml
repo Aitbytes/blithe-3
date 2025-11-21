@@ -1,0 +1,9 @@
+---
+- name: Configure blithe-apps Server
+  hosts: blithe-apps
+  become: true
+  roles:
+    - role: security
+      tags: ["security", "ssh", "failtoban", "ufw"]
+    - role: dokploy
+      tags: ["dokploy"]
