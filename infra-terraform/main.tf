@@ -20,18 +20,23 @@ resource "random_password" "admin_password" {
   override_special = "!#$%&*()-_=+[]{}<>:?"
 }
 
-# Create Hetzner Cloud servers
+# Create Hetzner Cloud servers using map
 resource "hcloud_server" "nodes" {
-  count             = var.node_count
-  name              = "${var.node_prefix}-main"
-  server_type       = var.server_type
-  image             = var.image
-  backups           = false
-  delete_protection = false
-  location          = "nbg1"
-  ssh_keys          = [hcloud_ssh_key.main.id]
+  for_each = var.servers
+  name     = "${var.node_prefix}-${each.key}"
+  server_type = each.value.server_type
+  image       = each.value.image
+  backups     = each.value.backups
+  delete_protection = each.value.delete_protection
+  rebuild_protection = each.value.delete_protection
+  location    = each.value.location
+  ssh_keys    = [hcloud_ssh_key.main.id]
   lifecycle {
     create_before_destroy = false
+    ignore_changes = [
+      user_data,
+      ssh_keys,
+    ]
   }
 
   user_data = <<-EOF
@@ -47,11 +52,15 @@ resource "hcloud_server" "nodes" {
     EOF
 }
 
-resource "cloudflare_dns_record" "main_dns_record" {
-  zone_id = var.cloudflare_zone_id
-  # comment = "Domain verification record"
-  content = hcloud_server.nodes[0].ipv4_address # Assuming you want to use the first node's IP
-  name    = var.cloudflare_record_name
+# Create DNS records for servers with domain names
+resource "cloudflare_dns_record" "server_dns" {
+  for_each = {
+    for key, server in var.servers : key => server
+    if server.domain_name != ""
+  }
+  zone_id = each.value.zone_id != null ? each.value.zone_id : var.cloudflare_zone_id
+  content = hcloud_server.nodes[each.key].ipv4_address
+  name    = each.value.domain_name
   proxied = false
   ttl     = 3600
   type    = "A"
@@ -60,10 +69,15 @@ resource "cloudflare_dns_record" "main_dns_record" {
   }
 }
 
-resource "cloudflare_dns_record" "wildcard_subdomain" {
-  zone_id = var.cloudflare_zone_id
-  content = hcloud_server.nodes[0].ipv4_address
-  name    = "*"
+# Create wildcard DNS records for servers with domain names
+resource "cloudflare_dns_record" "server_wildcard_dns" {
+  for_each = {
+    for key, server in var.servers : key => server
+    if server.domain_name != ""
+  }
+  zone_id = each.value.zone_id != null ? each.value.zone_id : var.cloudflare_zone_id
+  content = hcloud_server.nodes[each.key].ipv4_address
+  name    = "*.${each.value.domain_name}"
   proxied = false
   ttl     = 1
   type    = "A"
