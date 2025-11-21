@@ -213,3 +213,5 @@ override.local.*
 !secret_processor.py
 !custom_secrets.py
 !ansible.cfg
+!*configuration.tfvars
+
