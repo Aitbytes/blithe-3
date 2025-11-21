@@ -1,25 +1,27 @@
-variable "node_count" {
-  type        = number
-  default     = 1
-  description = "Number of nodes to create"
+variable "servers" {
+  type = map(object({
+    server_type = string
+    domain_name = string
+    zone_id     = optional(string, null)
+    image       = optional(string, "debian-12")
+    location    = optional(string, "nbg1")
+    backups     = optional(bool, false)
+    delete_protection = optional(bool, false)
+  }))
+  default = {
+    "main" = {
+      server_type = "cax11"
+      domain_name = ""
+      image       = "debian-12"
+    }
+  }
+  description = "Map of server configurations with their domain names and zone IDs"
 }
 
 variable "node_prefix" {
   type        = string
   default     = "blithe"
   description = "Prefix for the node names"
-}
-
-variable "server_type" {
-  type        = string
-  default     = "cax11"
-  description = "Hetzner Cloud server type"
-}
-
-variable "image" {
-  type        = string
-  default     = "debian-12"
-  description = "Operating system image"
 }
 
 variable "admin_username" {
