@@ -1,6 +1,6 @@
 ---
 - name: Configure New Server
-  hosts: hcloud_nodes
+  hosts: blithe-main
   become: true
   roles:
     - role: security
