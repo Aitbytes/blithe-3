@@ -206,3 +206,10 @@ monitoring/
 config.local.*
 settings.local.*
 override.local.*
+
+!secret-management/
+!secrets.yml
+!get_secrets.py
+!secret_processor.py
+!custom_secrets.py
+!ansible.cfg
