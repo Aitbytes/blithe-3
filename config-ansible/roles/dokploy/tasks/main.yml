@@ -1,0 +1,58 @@
+---
+
+- name: Allow dokploy admin pannel connections
+  ufw:
+    rule: allow
+    port: "3000"
+    proto: udp
+
+- name: Enable UFW
+  ufw:
+    state: enabled
+
+
+# - name: Install Dokploy using official script
+#   shell: curl -sSL https://dokploy.com/install.sh | sh
+#   become: true
+#   args:
+#     creates: /etc/dokploy
+#   environment:
+#     ADVERTISE_ADDR: "{{ ansible_default_ipv4.address }}"
+#   register: dokploy_install
+
+- name: Install Dokploy
+  ansible.builtin.shell:
+    cmd: curl -sSL https://dokploy.com/install.sh | sh
+  become: true
+  args:
+    creates: /etc/dokploy
+  environment:
+    ADVERTISE_ADDR: "{{ ansible_default_ipv4.address }}"
+  register: dokploy_install
+
+- name: Wait for Dokploy to be ready
+  uri:
+    url: "http://127.0.0.1:3000"
+    status_code: [200, 302]  # May redirect to setup
+  register: dokploy_health
+  until: dokploy_health.status in [200, 302]
+  retries: 15
+  delay: 10
+  ignore_errors: true
+  when: dokploy_install.changed
+
+- name: Display Dokploy access information
+  debug:
+    msg: |
+      Congratulations, Dokploy is installed!
+      
+      Wait 15 seconds for the server to start
+      Please go to http://{{ ansible_default_ipv4.address }}:3000
+      
+      Domain access will be available at: https://{{ dokploy_domain }}
+      
+      Next steps:
+      1. Access the web interface to create an admin account
+      2. Configure your servers and applications
+      3. Set up domains and SSL certificates
+  when: dokploy_install.changed

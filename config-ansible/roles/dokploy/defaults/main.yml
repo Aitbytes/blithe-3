@@ -1,0 +1,4 @@
+---
+# Dokploy configuration defaults
+dokploy_domain: "dokploy.{{ hostname }}"
+dokploy_port: "3000"
