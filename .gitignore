@@ -129,7 +129,10 @@ id_rsa*
 *.key
 
 # Configuration files with secrets
-*secret
+*.secret
+*.secrets
+secrets.tfvars
+.backend.secrets
 *private*
 *.secret
 *.private

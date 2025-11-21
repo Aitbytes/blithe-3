@@ -29,18 +29,6 @@ variable "admin_username" {
 }
 
 
-variable "hcloud_token" {
-  type        = string
-  default     = null
-  description = "Hetzner Cloud token"
-}
-
-variable "cloudflare_api_token" {
-  type        = string
-  default     = null
-  description = "Cloudflare API token"
-}
-
 variable "cloudflare_account_id" {
   type        = string
   default     = null
