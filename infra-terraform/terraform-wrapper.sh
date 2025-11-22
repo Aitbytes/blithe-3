@@ -2,10 +2,10 @@
 # Simple Terraform wrapper to load S3 credentials from secret management
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-GET_SECRETS_SCRIPT="$SCRIPT_DIR/../secret-management/integrations/terraform/get_secrets.py"
+GET_SECRETS_SCRIPT="$SCRIPT_DIR/../secret-management/src/secret_management/integrations/terraform/get_secrets.py"
 
-# Set up Python path to include the secret-management core directory
-export PYTHONPATH="$SCRIPT_DIR/../secret-management/core:$SCRIPT_DIR/../secret-management:$PYTHONPATH"
+# Set up Python path to include the secret-management package
+export PYTHONPATH="$SCRIPT_DIR/../secret-management/src:$PYTHONPATH"
 
 # Load S3 credentials
 echo '{"keys": ["aws_s3_access_key", "aws_s3_secret_key"]}' | python3 "$GET_SECRETS_SCRIPT" > /tmp/terraform_secrets.json

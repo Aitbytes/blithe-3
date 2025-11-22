@@ -7,8 +7,9 @@ servers = {
     image            = "debian-12"
     location         = "nbg1"            # Nuremberg, Germany
     backups          = false
-    delete_protection = false
+    delete_protection = true
   }
+
 
   # Web server - for web-facing applications
   apps = {

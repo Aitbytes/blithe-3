@@ -29,6 +29,7 @@ pkgs.mkShell {
       
       # Additional useful packages
       requests
+      pytest
       cryptography
     ]))
 

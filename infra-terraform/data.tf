@@ -4,7 +4,7 @@
 # based on the definitions in the shared secrets.yml file.
 # This allows Terraform to reuse the same secret definitions as Ansible.
 data "external" "secrets" {
-  program = ["python3", "${path.module}/../secret-management/integrations/terraform/get_secrets.py"]
+  program = ["python3", "${path.module}/../secret-management/src/secret_management/integrations/terraform/get_secrets.py"]
 
   # The query passes the list of secret keys we need for our Terraform config.
   query = {

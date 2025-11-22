@@ -36,9 +36,10 @@ docker build -t blithe-ansible -f docker/Dockerfile .  # Build Ansible image
 
 ```bash
 cd secret-management
-python -m pytest core/tests/ -v   # Run tests (if tests exist)
-python -m flake8 core/             # Lint Python code
-python -m mypy core/               # Type checking
+PYTHONPATH=src pytest tests/unit/ -v   # Run unit tests
+PYTHONPATH=src pytest tests/ -v        # Run all tests
+python -m flake8 src/                  # Lint Python code
+python -m mypy src/                    # Type checking
 ```
 
 ## Code Style Guidelines
@@ -205,6 +206,18 @@ ansible-playbook -i ../config-ansible/inventory.yml \
 
 ### 4. Secret Management Integration
 
+**Package Structure:**
+
+```
+secret-management/
+├── config/
+│   └── secrets.yml              # Secrets configuration
+├── src/secret_management/       # Main Python package
+│   ├── core/                    # Core modules (config, exceptions, plugin_manager, etc.)
+│   └── integrations/            # Ansible & Terraform integrations
+└── tests/                       # Test suite
+```
+
 **Adding New Secrets:**
 Edit `secret-management/config/secrets.yml`:
 
@@ -232,10 +245,18 @@ new_service_password:
 
 **Data Flow:**
 
-1. Ansible task → `custom_secrets.py` lookup plugin
-2. Lookup plugin → `secret_processor.py`
+1. Ansible task → `src/secret_management/integrations/ansible/custom_secrets.py` lookup plugin
+2. Lookup plugin → `src/secret_management/core/secret_processor.py`
 3. Secret processor → Multiple sources (Vault → files → env → generate)
 4. Result returned to Ansible task
+
+**Development Setup:**
+
+```bash
+cd secret-management
+export PYTHONPATH=src  # Required for imports to work
+pytest tests/unit/ -v  # Run tests
+```
 
 ### 5. Complete Service Deployment Example
 
