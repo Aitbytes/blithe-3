@@ -15,8 +15,7 @@ terraform.rc
 !example.testing.tfvars
 
 # Ansible
-*.retry
-*.log
+*.retry *.log
 ansible.cfg
 inventory.yml
 .secrets
@@ -208,6 +207,7 @@ settings.local.*
 override.local.*
 
 !secret-management/
+!secret_management/
 !secrets.yml
 !get_secrets.py
 !secret_processor.py
