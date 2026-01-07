@@ -1,0 +1,5 @@
+---
+presidio_domain: "presidio.{{ hostname }}"
+presidio_analyzer_image: "local/presidio-analyzer:latest"
+presidio_anonymizer_image: "local/presidio-anonymizer:latest"
+presidio_ui_image: "local/presidio-ui:latest"

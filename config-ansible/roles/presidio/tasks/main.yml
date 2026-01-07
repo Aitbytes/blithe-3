@@ -1,0 +1,72 @@
+---
+- name: Create Presidio directories
+  file:
+    path: "{{ docker_base_dir }}/compose/presidio/app"
+    state: directory
+    mode: "0755"
+
+- name: Copy Presidio docker-compose configuration
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ docker_base_dir }}/compose/presidio/docker-compose.yml"
+    mode: "0644"
+
+- name: Create source directory for Presidio
+  file:
+    path: "{{ docker_base_dir }}/src/presidio"
+    state: directory
+    mode: "0755"
+- name: Ensure git is installed
+  ansible.builtin.apt:
+    name: git
+    state: present
+
+- name: Clone Presidio repository
+  git:
+    repo: "https://github.com/microsoft/presidio.git"
+    dest: "{{ docker_base_dir }}/src/presidio"
+    version: main
+    force: yes
+
+- name: Build Presidio Analyzer image (ARM64 compatible)
+  community.docker.docker_image:
+    name: local/presidio-analyzer
+    tag: latest
+    build:
+      path: "{{ docker_base_dir }}/src/presidio/presidio-analyzer"
+      dockerfile: Dockerfile
+    source: build
+    force_source: true
+
+- name: Build Presidio Anonymizer image (ARM64 compatible)
+  community.docker.docker_image:
+    name: local/presidio-anonymizer
+    tag: latest
+    build:
+      path: "{{ docker_base_dir }}/src/presidio/presidio-anonymizer"
+      dockerfile: Dockerfile
+    source: build
+    force_source: true
+
+- name: Clone Presidio UI repository
+  git:
+    repo: "https://github.com/fs1n/presidio-ui.git"
+    dest: "{{ docker_base_dir }}/src/presidio-ui"
+    version: main
+    force: yes
+
+- name: Build Presidio UI image (fs1n)
+  community.docker.docker_image:
+    name: local/presidio-ui
+    tag: latest
+    build:
+      path: "{{ docker_base_dir }}/src/presidio-ui"
+      dockerfile: Dockerfile
+    source: build
+    force_source: true
+
+- name: Run Docker compose stack for Presidio
+  community.docker.docker_compose_v2:
+    project_src: "{{ docker_base_dir }}/compose/presidio/"
+    state: present
+    build: always

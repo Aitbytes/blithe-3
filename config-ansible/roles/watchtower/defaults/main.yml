@@ -1,0 +1,8 @@
+---
+# Watchtower configuration
+watchtower_image: "containrrr/watchtower:latest"
+watchtower_interval: 3600 # Check for updates every hour
+watchtower_cleanup: true # Remove old images after updating
+watchtower_label_enable: true # Only update containers with watchtower label
+watchtower_restart_policy: "unless-stopped"
+watchtower_schedule: "0 2 * * *" # Daily at 2 AM (optional, overrides interval)

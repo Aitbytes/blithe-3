@@ -1,0 +1,21 @@
+---
+# CouchDB configuration defaults
+couchdb_data_dir: "{{ docker_base_dir }}/data/couchdb"
+couchdb_config_dir: "{{ docker_base_dir }}/config/couchdb"
+couchdb_port: "5984"
+
+# CouchDB application configuration
+couchdb_image: "apache/couchdb:3.3"
+couchdb_domain: "couchdb.{{ hostname }}"
+
+# CouchDB admin credentials
+couchdb_admin_user: "admin"
+couchdb_admin_password: "{{ lookup('custom_secrets', 'couchdb_admin_password') | default('changeme', true) }}"
+
+# CouchDB configuration
+couchdb_cookie: "{{ lookup('custom_secrets', 'couchdb_cookie') | default('a192aeb9904a4e4a9e4cc901b40e30e066bc8ea5', true) }}"
+
+# CouchDB Erlang VM options
+couchdb_ets_tables: "1024"
+couchdb_max_documents: "20000"
+couchdb_soft_file_limit: "4096"

@@ -138,7 +138,15 @@ traefik_services:
     domain: downloader.{{ hostname }}
     url: "http://{{ debian003_url }}:8080/"
     basic_auth: false
+  - name: presidio
+    domain: presidio.{{ hostname }}
+    url: "http://presidio-ui:8080/"
+    basic_auth: true
   - name: grist
     domain: grist.{{ hostname }}
     url: "http://grist:8484/"
     basic_auth: true
+  - name: couchdb
+    domain: couchdb.{{ hostname }}
+    url: "http://couchdb:5984/"
+    basic_auth: false

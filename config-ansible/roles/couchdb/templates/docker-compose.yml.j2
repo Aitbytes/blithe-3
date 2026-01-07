@@ -1,0 +1,33 @@
+version: '3.8'
+
+networks:
+  traefik-net:
+    external: true
+
+volumes:
+  couchdb_data:
+
+services:
+  couchdb:
+    image: {{ couchdb_image }}
+    container_name: couchdb
+    networks:
+      - traefik-net
+    environment:
+      - COUCHDB_USER={{ couchdb_admin_user }}
+      - COUCHDB_PASSWORD={{ couchdb_admin_password }}
+      - COUCHDB_SECRET={{ couchdb_cookie }}
+      - ERL_FLAGS=-kernel shell_history enabled
+      - NODENAME=127.0.0.1
+    volumes:
+      - couchdb_data:/opt/couchdb/data
+      - {{ couchdb_config_dir }}:/opt/couchdb/etc/local.d
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5984/_up"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s

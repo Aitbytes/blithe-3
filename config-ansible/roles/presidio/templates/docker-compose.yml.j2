@@ -1,0 +1,42 @@
+networks:
+  traefik-net:
+    external: true
+
+services:
+  presidio-ui:
+    image: {{ presidio_ui_image }}
+    container_name: presidio-ui
+    networks:
+      - traefik-net
+    environment:
+      - PORT=8080
+      - PRESIDIO_ANALYZER_API_URL=http://presidio-analyzer:3000
+      - PRESIDIO_ANONYMIZER_API_URL=http://presidio-anonymizer:3000
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.presidio.rule=Host(`{{ presidio_domain }}`)"
+      - "traefik.http.routers.presidio.tls.certresolver=cloudflare"
+      - "traefik.http.routers.presidio.service=presidio"
+      - "traefik.http.services.presidio.loadbalancer.server.port=8080"
+    restart: unless-stopped
+    depends_on:
+      - presidio-analyzer
+      - presidio-anonymizer
+
+  presidio-analyzer:
+    image: {{ presidio_analyzer_image }}
+    container_name: presidio-analyzer
+    networks:
+      - traefik-net
+    expose:
+      - "3000"
+    restart: unless-stopped
+
+  presidio-anonymizer:
+    image: {{ presidio_anonymizer_image }}
+    container_name: presidio-anonymizer
+    networks:
+      - traefik-net
+    expose:
+      - "3000"
+    restart: unless-stopped

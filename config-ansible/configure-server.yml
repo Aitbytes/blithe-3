@@ -13,5 +13,11 @@
       tags: ["vault"]
     - role: traefik
       tags: ["traefik"]
+    - role: watchtower
+      tags: ["watchtower"]
+    - role: presidio
+      tags: ["presidio"]
     - role: grist
       tags: ["grist"]
+    - role: couchdb
+      tags: ["couchdb"]

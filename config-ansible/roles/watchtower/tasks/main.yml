@@ -1,0 +1,25 @@
+---
+- name: Create watchtower directories
+  file:
+    path: "{{ docker_base_dir }}/compose/watchtower"
+    state: directory
+    mode: "0755"
+
+- name: Deploy watchtower docker-compose configuration
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ docker_base_dir }}/compose/watchtower/docker-compose.yml"
+    mode: "0644"
+
+- name: Start watchtower service
+  community.docker.docker_compose_v2:
+    project_src: "{{ docker_base_dir }}/compose/watchtower/"
+    state: present
+
+- name: Wait for watchtower to be ready
+  community.docker.docker_container_info:
+    name: watchtower
+  register: watchtower_info
+  until: watchtower_info.container.State.Status == "running"
+  retries: 10
+  delay: 5

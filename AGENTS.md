@@ -260,6 +260,14 @@ pytest tests/unit/ -v  # Run tests
 
 ### 5. Complete Service Deployment Example
 
+**Example: Deploy CouchDB Service**
+
+1. **Infrastructure**: Server defined in `terraform.tfvars`
+2. **Role**: `config-ansible/roles/couchdb/` with tasks and templates
+3. **Traefik**: Service added to `traefik/defaults/main.yml`
+4. **Secrets**: Admin credentials in `secrets.yml`
+5. **Deployment**: `docker-compose up` applies all changes
+
 **Example: Deploy Grist Service**
 
 1. **Infrastructure**: Server defined in `terraform.tfvars`
