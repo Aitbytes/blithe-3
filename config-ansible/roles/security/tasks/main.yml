@@ -50,17 +50,9 @@
     port: "{{ ssh_port | default('22') }}"
     proto: tcp
 
-- name: Allow HTTP connections
-  ufw:
-    rule: allow
-    port: "80"
-    proto: tcp
-
-- name: Allow HTTPS connections
-  ufw:
-    rule: allow
-    port: "443"
-    proto: tcp
+# HTTP/HTTPS ports removed - services only accessible via Tailscale network
+# Public web traffic is blocked at firewall level
+# OPNsense DNS resolves *.aitbytes.fyi to Tailscale IP (100.x.x.x)
 
 - name: Allow WireGuard VPN connections
   ufw:
@@ -68,11 +60,7 @@
     port: "51820"
     proto: udp
 
-- name: Allow ssh connections for gitlab
-  ufw:
-    rule: allow
-    port: "6022"
-    proto: udp
+# GitLab SSH port (6022) removed - Tailnet only for now
 
 - name: Enable UFW
   ufw:
